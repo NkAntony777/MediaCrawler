@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Batch Job Details</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div>
+          <h1>Batch Job Details</h1>
+          <p class="muted">Live status and diagnostics for a batch OCR run.</p>
+        </div>
+        <div class="controls">
+          <a class="link-button" href="/">Back to Dashboard</a>
+        </div>
+      </header>
+
+      <section class="job-detail">
+        <div class="job-detail__header">
+          <div>
+            <div class="job-id" id="jobId">Job: -</div>
+            <div class="muted" id="jobFile">File: -</div>
+          </div>
+          <div id="jobStatus" class="status-pill">Status: -</div>
+        </div>
+
+        <div class="job-detail__grid">
+          <div class="job-card">
+            <div class="job-card__title">Progress</div>
+            <div class="progress-bar">
+              <div id="jobProgressFill"></div>
+            </div>
+            <div class="progress-meta">
+              <span id="jobProgressText">0%</span>
+              <span id="jobCounts">Done 0 / 0</span>
+              <span id="jobRate">Rate 0/min</span>
+              <span id="jobEta">ETA -</span>
+            </div>
+          </div>
+
+          <div class="job-card">
+            <div class="job-card__title">Timeline</div>
+            <div class="job-card__body">
+              <div><span class="muted">Created</span> <span id="jobCreated">-</span></div>
+              <div><span class="muted">Started</span> <span id="jobStarted">-</span></div>
+              <div><span class="muted">Ended</span> <span id="jobEnded">-</span></div>
+              <div><span class="muted">Heartbeat</span> <span id="jobHeartbeat">-</span></div>
+            </div>
+          </div>
+
+          <div class="job-card">
+            <div class="job-card__title">Options</div>
+            <div class="job-card__body code" id="jobOptions">-</div>
+          </div>
+        </div>
+
+        <div class="job-detail__logs">
+          <div class="logs-title">Recent Errors</div>
+          <div id="jobErrors" class="logs-body muted">No errors.</div>
+        </div>
+      </section>
+    </div>
+
+    <script src="/static/job.js"></script>
+  </body>
+</html>

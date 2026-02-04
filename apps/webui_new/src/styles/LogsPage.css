@@ -1,0 +1,301 @@
+/* 日志页面样式 */
+
+.logs-page {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* 统计卡片 */
+.logs-stats {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.log-stat-card {
+  background: white;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+}
+
+.log-stat-card:hover {
+  border-color: var(--primary-color);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.log-stat-card.active {
+  border-color: var(--primary-color);
+  background-color: var(--primary-light);
+}
+
+.log-stat-card.active.error {
+  border-color: var(--error-color);
+  background-color: #fee2e2;
+}
+
+.log-stat-card.active.warning {
+  border-color: var(--warning-color);
+  background-color: #fef3c7;
+}
+
+.log-stat-card.active.success {
+  border-color: var(--success-color);
+  background-color: #d1fae5;
+}
+
+.log-stat-card.active.info {
+  border-color: var(--info-color);
+  background-color: #cffafe;
+}
+
+.log-stat-value {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.log-stat-label {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* 工具栏 */
+.logs-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  gap: 16px;
+}
+
+.toolbar-left,
+.toolbar-right {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.toolbar-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.toolbar-field select,
+.toolbar-field input[type="number"],
+.toolbar-field input[type="date"] {
+  padding: 6px 10px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  background: white;
+}
+
+.toolbar-hint {
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+/* 日志卡片 */
+.logs-card {
+  height: calc(100vh - 400px);
+  min-height: 500px;
+}
+
+.logs-container {
+  height: 100%;
+  overflow-y: auto;
+  padding: 16px;
+  background-color: #0f172a;
+  border-radius: var(--radius-md);
+}
+
+/* 空状态 */
+.logs-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: #64748b;
+  text-align: center;
+}
+
+.empty-icon {
+  margin-bottom: 16px;
+  opacity: 0.5;
+}
+
+.logs-empty p {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.logs-empty span {
+  font-size: 14px;
+}
+
+/* 日志列表 */
+.logs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.log-item {
+  padding: 12px 16px;
+  border-radius: var(--radius-md);
+  font-family: 'JetBrains Mono', 'Consolas', monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  border-left: 3px solid transparent;
+}
+
+.log-item:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.log-level-error {
+  background-color: rgba(239, 68, 68, 0.1);
+  border-left-color: var(--error-color);
+}
+
+.log-level-warning {
+  background-color: rgba(245, 158, 11, 0.1);
+  border-left-color: var(--warning-color);
+}
+
+.log-level-success {
+  background-color: rgba(16, 185, 129, 0.1);
+  border-left-color: var(--success-color);
+}
+
+.log-level-info {
+  border-left-color: var(--info-color);
+}
+
+/* 日志头部 */
+.log-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+
+.log-icon {
+  flex-shrink: 0;
+}
+
+.log-icon.error {
+  color: var(--error-color);
+}
+
+.log-icon.warning {
+  color: var(--warning-color);
+}
+
+.log-icon.success {
+  color: var(--success-color);
+}
+
+.log-icon.info {
+  color: var(--info-color);
+}
+
+.log-timestamp {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.log-level-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #94a3b8;
+}
+
+.log-level-badge.error {
+  background-color: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+}
+
+.log-level-badge.warning {
+  background-color: rgba(245, 158, 11, 0.2);
+  color: #fcd34d;
+}
+
+.log-level-badge.success {
+  background-color: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+}
+
+.log-level-badge.info {
+  background-color: rgba(6, 182, 212, 0.2);
+  color: #67e8f9;
+}
+
+/* 日志消息 */
+.log-message {
+  color: #e2e8f0;
+  word-break: break-all;
+  padding-left: 24px;
+}
+
+.log-level-error .log-message {
+  color: #fca5a5;
+}
+
+.log-level-warning .log-message {
+  color: #fcd34d;
+}
+
+.log-level-success .log-message {
+  color: #6ee7b7;
+}
+
+/* 响应式 */
+@media (max-width: 1024px) {
+  .logs-stats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .logs-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  
+  .logs-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  
+  .toolbar-left,
+  .toolbar-right {
+    justify-content: space-between;
+  }
+  
+  .logs-card {
+    height: calc(100vh - 350px);
+  }
+}
+
+@media (max-width: 480px) {
+  .logs-stats {
+    grid-template-columns: 1fr;
+  }
+}
