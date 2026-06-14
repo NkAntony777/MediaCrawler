@@ -52,7 +52,7 @@ def main():
     print(f"{Colors.BLUE}  MediaCrawler Pro - 安装验证{Colors.END}")
     print(f"{Colors.BLUE}{'='*60}{Colors.END}\n")
     
-    root_dir = Path(__file__).parent
+    root_dir = Path(__file__).parent.parent
     os.chdir(root_dir)
     webui_dir = Path("apps") / "webui_new"
     if not webui_dir.exists():
@@ -137,8 +137,8 @@ def main():
     print("-" * 40)
     check_file("start_all.bat", "一键启动脚本(Windows)")
     check_file("start_api.bat", "API启动脚本")
-    check_file("quick_start.py", "快速启动脚本")
-    check_file("launch_webui.py", "统一启动器")
+    check_file("scripts/quick_start.py", "快速启动脚本")
+    check_file("scripts/launch_webui.py", "统一启动器")
     print()
     
     # 7. 检查数据目录

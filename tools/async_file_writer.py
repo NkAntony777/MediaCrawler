@@ -21,8 +21,9 @@ import csv
 import json
 import os
 import pathlib
+from datetime import datetime
 import time
-from typing import Dict, List
+from typing import Dict, List, Set
 import aiofiles
 import config
 from tools.utils import utils
@@ -33,6 +34,8 @@ from tools.comment_cursor import get_comment_cursor_manager
 class AsyncFileWriter:
     _file_locks: Dict[str, asyncio.Lock] = {}
     _file_locks_guard = asyncio.Lock()
+    _rebuild_targets: Set[str] = set()
+    _rebuild_targets_guard = asyncio.Lock()
 
     def __init__(self, platform: str, crawler_type: str):
         self.platform = platform
@@ -66,12 +69,31 @@ class AsyncFileWriter:
                     f.write(f"{os.getpid()} {time.time()}\n")
                 return lock_path
             except FileExistsError:
+                lock_pid = None
+                lock_pid_valid = False
+                try:
+                    with open(lock_path, "r", encoding="utf-8") as f:
+                        parts = f.read().strip().split()
+                        if parts:
+                            lock_pid = int(parts[0])
+                            lock_pid_valid = True
+                except Exception:
+                    lock_pid = None
                 try:
                     mtime = os.path.getmtime(lock_path)
                 except FileNotFoundError:
                     await asyncio.sleep(0.05)
                     continue
-                if time.time() - mtime > stale_sec:
+                pid_alive = not lock_pid_valid
+                if lock_pid_valid:
+                    try:
+                        os.kill(lock_pid, 0)
+                        pid_alive = True
+                    except PermissionError:
+                        pid_alive = True
+                    except OSError:
+                        pid_alive = False
+                if (lock_pid_valid and not pid_alive) or (time.time() - mtime > stale_sec):
                     try:
                         os.remove(lock_path)
                         continue
@@ -89,6 +111,26 @@ class AsyncFileWriter:
             os.remove(lock_path)
         except FileNotFoundError:
             pass
+
+    async def _replace_file_with_retry(self, src_path: str, dst_path: str) -> None:
+        retry_times = int(getattr(config, "FILE_REPLACE_RETRY_TIMES", 8))
+        retry_delay = float(getattr(config, "FILE_REPLACE_RETRY_DELAY_SEC", 0.05))
+
+        last_error = None
+        for attempt in range(1, retry_times + 2):
+            try:
+                os.replace(src_path, dst_path)
+                return
+            except PermissionError as exc:
+                last_error = exc
+                if attempt >= retry_times + 1:
+                    break
+                await asyncio.sleep(retry_delay * attempt)
+
+        if last_error is not None:
+            raise last_error
+
+        os.replace(src_path, dst_path)
 
     async def write_to_csv(self, item: Dict, item_type: str):
         file_path = self._get_file_path('csv', item_type)
@@ -114,12 +156,32 @@ class AsyncFileWriter:
             item_type: 数据类型 (contents, comments, creators等)
             check_duplicate: 是否检查重复，默认True
         """
+        file_path = self._get_file_path('json', item_type)
+        rebuild_target = False
+        try:
+            if os.path.exists(file_path) and os.path.getsize(file_path) == 0:
+                async with self._rebuild_targets_guard:
+                    if file_path not in self._rebuild_targets:
+                        self._rebuild_targets.add(file_path)
+                        utils.logger.warning(
+                            "[AsyncFileWriter] Detected existing empty JSON file, "
+                            f"start rebuild mode without dedup: {file_path}"
+                        )
+                    rebuild_target = True
+            else:
+                async with self._rebuild_targets_guard:
+                    rebuild_target = file_path in self._rebuild_targets
+        except OSError:
+            async with self._rebuild_targets_guard:
+                rebuild_target = file_path in self._rebuild_targets
+
         # 去重检查
         if (
             check_duplicate
             and hasattr(config, 'DEDUP_MODE')
             and config.DEDUP_MODE != "none"
             and not getattr(config, 'FORCE_UPDATE', False)
+            and not rebuild_target
         ):
             # Comment cursor incremental filter
             if item_type == "comments":
@@ -150,7 +212,6 @@ class AsyncFileWriter:
                 )
                 return False
         
-        file_path = self._get_file_path('json', item_type)
         file_lock = await self._get_file_lock(file_path)
         async with file_lock:
             os_lock_path = await self._acquire_os_lock(file_path)
@@ -165,12 +226,28 @@ class AsyncFileWriter:
                             if not isinstance(existing_data, list):
                                 existing_data = [existing_data]
                         except json.JSONDecodeError:
+                            # Preserve the unreadable snapshot for manual recovery/debugging.
+                            backup_name = f"{file_path}.corrupt.{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+                            try:
+                                os.replace(file_path, backup_name)
+                            except Exception:
+                                pass
                             existing_data = []
 
                 existing_data.append(item)
-
-                async with aiofiles.open(file_path, 'w', encoding='utf-8') as f:
-                    await f.write(json.dumps(existing_data, ensure_ascii=False, indent=4))
+                tmp_path = f"{file_path}.tmp.{os.getpid()}.{time.time_ns()}"
+                payload = json.dumps(existing_data, ensure_ascii=False, indent=4)
+                try:
+                    async with aiofiles.open(tmp_path, 'w', encoding='utf-8') as f:
+                        await f.write(payload)
+                    await self._replace_file_with_retry(tmp_path, file_path)
+                except Exception:
+                    try:
+                        if os.path.exists(tmp_path):
+                            os.remove(tmp_path)
+                    except Exception:
+                        pass
+                    raise
             finally:
                 await self._release_os_lock(os_lock_path)
             

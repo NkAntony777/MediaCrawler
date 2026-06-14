@@ -44,3 +44,14 @@ dependencies = [
 [[tool.uv.index]]
 url = "https://pypi.tuna.tsinghua.edu.cn/simple"
 default = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+markers = [
+    "redis: requires a running Redis server",
+    "mongodb: requires a running MongoDB server",
+    "network: makes external network requests (e.g. proxy providers)",
+    "integration: integration tests that depend on external services",
+]
+addopts = "-m 'not redis and not mongodb and not network and not integration'"

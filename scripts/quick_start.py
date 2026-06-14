@@ -40,13 +40,13 @@ def run_api():
     print(f"{Colors.YELLOW}    API地址: http://localhost:8080{Colors.END}\n")
     
     cmd = ["uv", "run", "uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8080", "--reload"]
-    return subprocess.Popen(cmd, cwd=str(Path(__file__).parent))
+    return subprocess.Popen(cmd, cwd=str(Path(__file__).parent.parent))
 
 def run_webui():
     """运行Web UI"""
-    webui_dir = Path(__file__).parent / "apps" / "webui_new"
+    webui_dir = Path(__file__).parent.parent / "apps" / "webui_new"
     if not webui_dir.exists():
-        webui_dir = Path(__file__).parent / "webui_new"
+        webui_dir = Path(__file__).parent.parent / "webui_new"
     
     # 检查依赖
     if not (webui_dir / "node_modules").exists():
@@ -71,7 +71,7 @@ def open_browser():
 def main():
     print_banner()
     
-    root_dir = Path(__file__).parent
+    root_dir = Path(__file__).parent.parent
     os.chdir(root_dir)
     
     # 检查环境

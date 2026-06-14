@@ -24,7 +24,7 @@ start_all.bat
 
 **Mac/Linux用户：**
 ```bash
-python3 quick_start.py
+python3 scripts/quick_start.py
 ```
 
 这会同时启动：
@@ -83,7 +83,7 @@ npm run dev
 ### 方式三：使用Python启动器
 
 ```bash
-python launch_webui.py
+python scripts/launch_webui.py
 ```
 
 这将尝试同时启动前后端服务。

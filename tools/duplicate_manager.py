@@ -11,11 +11,13 @@
 
 import json
 import os
+import time
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Any
 import aiofiles
 import asyncio
+import config
 
 
 class DuplicateManager:
@@ -193,9 +195,22 @@ class DuplicateManager:
     async def _append_id_to_dedup_file(self, item_id: str, dedup_file: Path):
         """追加ID到去重记录文件"""
         lock_file = dedup_file.with_suffix('.lock')
+        timeout_sec = float(getattr(config, "FILE_LOCK_TIMEOUT_SEC", 30.0))
+        stale_sec = float(getattr(config, "FILE_LOCK_STALE_SEC", 120.0))
+        start = time.monotonic()
         
         # 简单的文件锁
         while lock_file.exists():
+            try:
+                mtime = lock_file.stat().st_mtime
+                if time.time() - mtime > stale_sec:
+                    lock_file.unlink(missing_ok=True)
+                    break
+            except FileNotFoundError:
+                break
+            if time.monotonic() - start > timeout_sec:
+                # Warn and continue waiting to avoid corrupting dedup file
+                start = time.monotonic()
             await asyncio.sleep(0.1)
         
         try:

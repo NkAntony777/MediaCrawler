@@ -72,7 +72,7 @@ def main():
     print_banner()
     
     # 获取项目根目录
-    root_dir = Path(__file__).parent.absolute()
+    root_dir = Path(__file__).parent.parent.absolute()
     webui_dir = root_dir / 'apps' / 'webui_new'
     if not webui_dir.exists():
         webui_dir = root_dir / 'webui_new'

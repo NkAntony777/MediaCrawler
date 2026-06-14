@@ -2,7 +2,7 @@
 # Copyright (c) 2025 relakkes@gmail.com
 #
 # This file is part of MediaCrawler project.
-# Repository: https://github.com/NanmiCoder/MediaCrawler/blob/main/test/test_proxy_ip_pool.py
+# Repository: https://github.com/NanmiCoder/MediaCrawler/blob/main/tests/test_proxy_ip_pool.py
 # GitHub: https://github.com/NanmiCoder
 # Licensed under NON-COMMERCIAL LEARNING LICENSE 1.1
 #
@@ -26,7 +26,11 @@ import time
 from unittest import IsolatedAsyncioTestCase
 from unittest.mock import AsyncMock, MagicMock
 
+import pytest
+
 from proxy.proxy_ip_pool import create_ip_pool, ProxyIpPool
+
+pytestmark = pytest.mark.network
 from proxy.types import IpInfoModel
 
 

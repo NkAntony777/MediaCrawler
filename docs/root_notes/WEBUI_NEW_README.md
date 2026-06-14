@@ -48,7 +48,7 @@ MediaCrawler-main/
 │   ├── start_webui.py            # Python启动脚本
 │   ├── package.json              # 项目配置
 │   └── README.md                 # 使用说明
-├── launch_webui.py               # 统一启动器（一键启动前后端）
+├── scripts/launch_webui.py       # 统一启动器（一键启动前后端）
 └── docs/
     ├── IMPLEMENTATION_SUMMARY.md # 实现总结
     └── webui_filter_feature.md   # 过滤功能文档
@@ -63,7 +63,7 @@ MediaCrawler-main/
 在 MediaCrawler 主目录运行：
 
 ```bash
-python launch_webui.py
+python scripts/launch_webui.py
 ```
 
 这将同时启动：

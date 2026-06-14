@@ -2,7 +2,7 @@
 # Copyright (c) 2025 relakkes@gmail.com
 #
 # This file is part of MediaCrawler project.
-# Repository: https://github.com/NanmiCoder/MediaCrawler/blob/main/test/test_mongodb_integration.py
+# Repository: https://github.com/NanmiCoder/MediaCrawler/blob/main/tests/test_mongodb_integration.py
 # GitHub: https://github.com/NanmiCoder
 # Licensed under NON-COMMERCIAL LEARNING LICENSE 1.1
 #
@@ -22,7 +22,11 @@ import sys
 import os
 from datetime import datetime
 
+import pytest
+
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+pytestmark = pytest.mark.mongodb
 
 from database.mongodb_store_base import MongoDBConnection, MongoDBStoreBase
 from store.xhs._store_impl import XhsMongoStoreImplement
