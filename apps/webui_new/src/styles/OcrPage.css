@@ -1,0 +1,498 @@
+/* 八字 OCR 页面样式(浅色主题,与 webui_new 一致) */
+
+.ocr-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* 顶部控制条 */
+.ocr-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.ocr-topbar__title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.ocr-topbar__title h1 {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.ocr-topbar__controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ocr-topbar__controls select,
+.ocr-batch select {
+  padding: 8px 12px;
+  font-size: 13px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  max-width: 280px;
+}
+
+/* 状态胶囊 */
+.ocr-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 999px;
+  background-color: var(--bg-tertiary);
+  color: var(--text-secondary);
+}
+
+.ocr-status-pill--ok {
+  background-color: #d1fae5;
+  color: #065f46;
+}
+
+.ocr-status-pill--error {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+.ocr-status-pill--completed {
+  background-color: #d1fae5;
+  color: #065f46;
+}
+
+.ocr-status-pill--running,
+.ocr-status-pill--queued {
+  background-color: #dbeafe;
+  color: #1e40af;
+}
+
+.ocr-status-pill--paused {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.ocr-status-pill--cancelled,
+.ocr-status-pill--failed {
+  background-color: #fee2e2;
+  color: #991b1b;
+}
+
+/* 统计卡 */
+.ocr-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 14px;
+}
+
+.ocr-stat-card {
+  padding: 16px 18px;
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.ocr-stat-card--accent .ocr-stat-value {
+  color: var(--success-color);
+}
+
+.ocr-stat-card--warning .ocr-stat-value {
+  color: var(--warning-color);
+}
+
+.ocr-stat-label {
+  font-size: 12px;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.ocr-stat-value {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.ocr-stat-sub {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  margin-top: 4px;
+}
+
+/* 面板 */
+.ocr-panel {
+  background-color: var(--bg-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: 18px 20px;
+}
+
+.ocr-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ocr-panel__header h2 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+/* 表格 */
+.ocr-table-wrap {
+  overflow-x: auto;
+}
+
+.ocr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.ocr-table th,
+.ocr-table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border-color);
+  white-space: nowrap;
+}
+
+.ocr-table th {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background-color: var(--bg-secondary);
+}
+
+.ocr-table tr:hover td {
+  background-color: var(--bg-secondary);
+}
+
+.ocr-file-name {
+  font-family: var(--font-mono, monospace);
+  color: var(--primary-color);
+  max-width: 320px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ocr-file-pill {
+  display: inline-block;
+  padding: 2px 10px;
+  font-size: 11px;
+  border-radius: 999px;
+  background-color: #d1fae5;
+  color: #065f46;
+}
+
+.ocr-file-pill--warning {
+  background-color: #fef3c7;
+  color: #92400e;
+}
+
+.ocr-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.btn-sm {
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+.btn-danger {
+  background-color: #fee2e2;
+  color: #991b1b;
+  border: 1px solid #fecaca;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background-color: #fecaca;
+}
+
+/* 批量 OCR */
+.ocr-batch {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ocr-batch__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ocr-batch__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.ocr-checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.ocr-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.ocr-field input {
+  width: 90px;
+  padding: 6px 8px;
+  font-size: 13px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+/* 进度条 */
+.ocr-progress-bar {
+  height: 10px;
+  background-color: var(--bg-tertiary);
+  border-radius: 999px;
+  overflow: hidden;
+  flex: 1;
+}
+
+.ocr-progress-fill {
+  height: 100%;
+  background-color: var(--primary-color);
+  border-radius: 999px;
+  transition: width 0.5s ease;
+}
+
+.ocr-batch__progress {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ocr-progress-meta {
+  display: flex;
+  gap: 16px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  flex-wrap: wrap;
+}
+
+.ocr-errors {
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  color: var(--error-color);
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  max-height: 120px;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+
+.ocr-error-banner {
+  padding: 10px 14px;
+  font-size: 13px;
+  color: #991b1b;
+  background-color: #fee2e2;
+  border: 1px solid #fecaca;
+  border-radius: var(--radius-md);
+}
+
+/* 记录列表 */
+.ocr-records {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ocr-record {
+  display: flex;
+  gap: 14px;
+  padding: 14px;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+}
+
+.ocr-record__image {
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+}
+
+.ocr-record__image--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--bg-tertiary);
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+
+.ocr-record__right {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ocr-record__meta {
+  display: flex;
+  gap: 16px;
+  font-size: 12px;
+  color: var(--text-tertiary);
+  font-family: var(--font-mono, monospace);
+}
+
+.ocr-record__content {
+  font-size: 13px;
+  color: var(--text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.ocr-record__fields {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ocr-record__fields .ocr-field input {
+  width: 80px;
+}
+
+.ocr-record__ocr {
+  width: 100%;
+  padding: 8px 10px;
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  resize: vertical;
+}
+
+.ocr-record__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ocr-record__status {
+  font-size: 12px;
+  color: var(--success-color);
+}
+
+.ocr-record__status--error {
+  color: var(--error-color);
+}
+
+/* 分页 */
+.ocr-pager {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+}
+
+/* 任务详情页 */
+.ocr-job-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.ocr-job-id {
+  font-size: 15px;
+  font-weight: 600;
+  font-family: var(--font-mono, monospace);
+  color: var(--text-primary);
+}
+
+.ocr-job-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.ocr-job-card {
+  padding: 14px 16px;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+}
+
+.ocr-job-card__title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 10px;
+}
+
+.ocr-job-card__body {
+  font-size: 13px;
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ocr-job-card__body .ocr-muted {
+  display: inline-block;
+  width: 56px;
+}
+
+.ocr-job-options {
+  font-size: 12px;
+  font-family: var(--font-mono, monospace);
+  color: var(--text-secondary);
+  white-space: pre-wrap;
+  margin: 0;
+}
+
+.ocr-job-errors pre {
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  white-space: pre-wrap;
+  margin: 0;
+}
+
+.ocr-muted {
+  color: var(--text-tertiary);
+}

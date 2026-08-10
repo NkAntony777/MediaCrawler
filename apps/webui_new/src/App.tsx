@@ -6,12 +6,14 @@ import {
   Settings, 
   Github,
   Terminal,
-  BarChart3
+  ScanText
 } from 'lucide-react'
 import CrawlerPage from './pages/CrawlerPage'
 import LogsPage from './pages/LogsPage'
 import DataPage from './pages/DataPage'
 import SettingsPage from './pages/SettingsPage'
+import OcrPage from './pages/OcrPage'
+import OcrJobPage from './pages/OcrJobPage'
 import './styles/App.css'
 
 function App() {
@@ -45,6 +47,10 @@ function App() {
               <Settings className="nav-icon" />
               <span>设置</span>
             </NavLink>
+            <NavLink to="/ocr" className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}>
+              <ScanText className="nav-icon" />
+              <span>八字 OCR</span>
+            </NavLink>
           </nav>
           
           <div className="sidebar-footer">
@@ -67,6 +73,8 @@ function App() {
             <Route path="/logs" element={<LogsPage />} />
             <Route path="/data" element={<DataPage />} />
             <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/ocr" element={<OcrPage />} />
+            <Route path="/ocr/job" element={<OcrJobPage />} />
           </Routes>
         </main>
       </div>

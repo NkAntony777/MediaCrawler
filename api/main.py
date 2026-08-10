@@ -30,15 +30,15 @@ if sys.platform == 'win32':
     asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())
 import subprocess
 import uvicorn
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 
 try:
-    from .routers import crawler_router, data_router, websocket_router, config_router
+    from .routers import crawler_router, data_router, websocket_router, config_router, bazi_router
 except ImportError:
-    from routers import crawler_router, data_router, websocket_router, config_router
+    from routers import crawler_router, data_router, websocket_router, config_router, bazi_router
 
 app = FastAPI(
     title="MediaCrawler WebUI API",
@@ -68,6 +68,8 @@ app.include_router(crawler_router, prefix="/api")
 app.include_router(data_router, prefix="/api")
 app.include_router(websocket_router, prefix="/api")
 app.include_router(config_router, prefix="/api")
+# Bazi OCR router: endpoint paths already carry the /api prefix
+app.include_router(bazi_router)
 
 
 @app.get("/")
@@ -192,6 +194,18 @@ if os.path.exists(WEBUI_DIR):
         app.mount("/logos", StaticFiles(directory=logos_dir), name="logos")
     # Mount other static files (e.g., vite.svg)
     app.mount("/static", StaticFiles(directory=WEBUI_DIR), name="webui-static")
+
+
+# SPA fallback: serve index.html for any non-API path so that
+# React Router deep links (/data, /logs, /ocr, ...) work on refresh
+@app.get("/{full_path:path}")
+async def spa_fallback(full_path: str):
+    if full_path.startswith("api/"):
+        raise HTTPException(status_code=404, detail="Not found")
+    index_path = os.path.join(WEBUI_DIR, "index.html")
+    if os.path.exists(index_path):
+        return FileResponse(index_path)
+    raise HTTPException(status_code=404, detail="Not found")
 
 
 if __name__ == "__main__":

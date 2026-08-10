@@ -184,3 +184,6 @@ database/*.db.bak*
 
 # 爬取数据/OCR 任务数据,不纳入版本控制
 data_enriched/
+
+# ZCode 工具计划文件
+.zcode/

@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 MediaCrawler Web UI 统一启动器
-一键启动后端API和前端Web UI
+一键启动后端服务(Web UI / API / 八字OCR 均由 8080 提供)
 """
 
 import os
@@ -10,7 +10,6 @@ import sys
 import subprocess
 import webbrowser
 import time
-import threading
 from pathlib import Path
 
 # 颜色输出
@@ -31,7 +30,7 @@ def print_banner():
 ║                                                          ║
 ║         MediaCrawler Pro - 统一启动器                   ║
 ║                                                          ║
-║   自动启动后端API + 前端Web UI                          ║
+║   Web UI + API + 八字OCR 统一由后端服务提供            ║
 ║                                                          ║
 ╚══════════════════════════════════════════════════════════╝
 {Colors.END}
@@ -64,108 +63,74 @@ def check_service(url, max_retries=30):
         try:
             urllib.request.urlopen(url, timeout=1)
             return True
-        except:
+        except Exception:
             time.sleep(1)
     return False
 
 def main():
     print_banner()
-    
+
     # 获取项目根目录
     root_dir = Path(__file__).parent.parent.absolute()
-    webui_dir = root_dir / 'apps' / 'webui_new'
-    if not webui_dir.exists():
-        webui_dir = root_dir / 'webui_new'
-    
-    print(f"{Colors.BLUE}[1/5] 正在检查环境...{Colors.END}\n")
-    
-    # 检查Node.js
+
+    print(f"{Colors.BLUE}[1/3] 检查环境...{Colors.END}\n")
+
+    # 检查Python
     try:
-        result = subprocess.run(['node', '--version'], capture_output=True, text=True)
+        result = subprocess.run(['python', '--version'], capture_output=True, text=True)
         if result.returncode == 0:
-            print(f"{Colors.GREEN}[✓] Node.js {result.stdout.strip()}{Colors.END}")
+            print(f"{Colors.GREEN}[✓] Python {result.stdout.strip()}{Colors.END}")
         else:
             raise FileNotFoundError
     except FileNotFoundError:
-        print(f"{Colors.FAIL}[✗] 未检测到 Node.js，请先安装{Colors.END}")
-        print(f"{Colors.WARNING}下载地址: https://nodejs.org/{Colors.END}")
+        print(f"{Colors.FAIL}[✗] 未检测到 Python，请先安装{Colors.END}")
         input("\n按回车键退出...")
         return
-    
-    # 检查Python
-    print(f"{Colors.GREEN}[✓] Python {sys.version.split()[0]}{Colors.END}")
-    
-    print(f"\n{Colors.BLUE}[2/5] 正在启动后端API服务...{Colors.END}")
-    print(f"{Colors.WARNING}   服务将启动在 http://localhost:8000{Colors.END}\n")
-    
-    # 启动后端API
+
+    print(f"\n{Colors.BLUE}[2/3] 正在启动后端服务...{Colors.END}")
+    print(f"{Colors.WARNING}   服务将启动在 http://localhost:8080{Colors.END}\n")
+
+    # 启动后端API(托管 Web UI + 八字OCR)
     api_env = os.environ.copy()
     api_env['PYTHONUNBUFFERED'] = '1'
-    
+
     if sys.platform == 'win32':
         api_cmd = f'start "MediaCrawler API" cmd /k "cd /d {root_dir} && uv run uvicorn api.main:app --host 0.0.0.0 --port 8080 --reload"'
     else:
         api_cmd = f'cd {root_dir} && uv run uvicorn api.main:app --host 0.0.0.0 --port 8080 --reload'
-    
-    api_process = run_command(api_cmd, env=api_env)
-    
+
+    run_command(api_cmd, env=api_env)
+
     # 等待API启动
-    print(f"{Colors.BLUE}[3/5] 等待API服务启动...{Colors.END}")
-    if check_service('http://localhost:8000/api/crawler/status'):
-        print(f"{Colors.GREEN}[✓] API服务已启动{Colors.END}\n")
+    print(f"{Colors.BLUE}[3/3] 等待服务启动...{Colors.END}")
+    if check_service('http://localhost:8080/api/health'):
+        print(f"{Colors.GREEN}[✓] 服务已启动{Colors.END}\n")
     else:
-        print(f"{Colors.WARNING}[!] API服务启动较慢，继续等待...{Colors.END}\n")
-    
-    # 检查Web UI依赖
-    print(f"{Colors.BLUE}[4/5] 检查Web UI依赖...{Colors.END}")
-    if not (webui_dir / 'node_modules').exists():
-        print(f"{Colors.WARNING}   首次运行，正在安装依赖...{Colors.END}")
-        result = subprocess.run(
-            ['npm', 'install'],
-            cwd=webui_dir,
-            capture_output=True,
-            text=True
-        )
-        if result.returncode != 0:
-            print(f"{Colors.FAIL}[✗] 依赖安装失败{Colors.END}")
-            print(result.stderr)
-            input("\n按回车键退出...")
-            return
-    print(f"{Colors.GREEN}[✓] 依赖已就绪{Colors.END}\n")
-    
-    # 启动Web UI
-    print(f"{Colors.BLUE}[5/5] 正在启动Web UI...{Colors.END}")
-    print(f"{Colors.WARNING}   服务将启动在 http://localhost:3000{Colors.END}\n")
-    
-    def open_browser():
-        time.sleep(5)
-        webbrowser.open('http://localhost:3000')
-    
-    browser_thread = threading.Thread(target=open_browser)
-    browser_thread.daemon = True
-    browser_thread.start()
-    
+        print(f"{Colors.WARNING}[!] 服务启动较慢，继续等待...{Colors.END}\n")
+
+    # 打开浏览器
+    time.sleep(2)
+    webbrowser.open('http://localhost:8080')
+
     print(f"{Colors.CYAN}{'='*50}{Colors.END}")
-    print(f"{Colors.GREEN}  所有服务已启动！{Colors.END}")
+    print(f"{Colors.GREEN}  服务已启动！{Colors.END}")
     print(f"{Colors.CYAN}{'='*50}{Colors.END}\n")
-    
+
     print(f"{Colors.BOLD}访问地址:{Colors.END}")
-    print(f"  Web UI:    http://localhost:3000")
-    print(f"  API文档:   http://localhost:8000/docs\n")
-    
+    print(f"  Web UI(首页):  http://localhost:8080")
+    print(f"  八字OCR:       http://localhost:8080/ocr")
+    print(f"  API文档:       http://localhost:8080/docs\n")
+
     print(f"{Colors.WARNING}提示:{Colors.END}")
-    print(f"  - Web UI窗口和API窗口已分别打开")
-    print(f"  - 关闭窗口即可停止对应服务")
-    print(f"  - 按 Ctrl+C 可以关闭此启动器\n")
-    
+    print(f"  - 后端窗口已打开，关闭窗口即可停止服务")
+    print(f"  - 前端构建: cd apps/webui_new && npm run build\n")
+
     try:
         # 保持运行
         while True:
             time.sleep(1)
     except KeyboardInterrupt:
-        print(f"\n{Colors.WARNING}[!] 正在关闭所有服务...{Colors.END}")
-        api_process.terminate()
-        print(f"{Colors.GREEN}[✓] 已停止{Colors.END}")
+        print(f"\n{Colors.WARNING}[!] 启动器退出，后端服务请手动关闭窗口{Colors.END}")
 
 if __name__ == '__main__':
     main()

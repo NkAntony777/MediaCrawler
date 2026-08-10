@@ -155,25 +155,41 @@ uv run main.py --help
 <details>
 <summary>🖥️ <strong>WebUI 可视化操作界面</strong></summary>
 
-MediaCrawler 提供了基于 Web 的可视化操作界面，无需命令行也能轻松使用爬虫功能。
+MediaCrawler 提供了基于 Web 的可视化操作界面，无需命令行也能轻松使用爬虫功能。Web UI、API 与八字 OCR 统一由后端服务提供，单端口访问。
 
-#### 启动 WebUI 服务
+#### 启动服务
 
 ```shell
-# 启动 API 服务器（默认端口 8080）
+# 启动后端服务（默认端口 8080，托管 Web UI / API / 八字OCR）
 uv run uvicorn api.main:app --port 8080 --reload
 
 # 或者使用模块方式启动
 uv run python -m api.main
+
+# 或使用一键启动脚本
+start_all.bat   # Windows
 ```
 
-启动成功后，访问 `http://localhost:8080` 即可打开 WebUI 界面。
+启动成功后：
+
+- WebUI 首页:访问 `http://localhost:8080`
+- 八字 OCR:访问 `http://localhost:8080/ocr`(详见 [docs/root_notes/BAZI_OCR_GUIDE.md](docs/root_notes/BAZI_OCR_GUIDE.md))
 
 #### WebUI 功能特性
 
-- 可视化配置爬虫参数（平台、登录方式、爬取类型等）
+- 可视化配置爬虫参数（平台、登录方式、爬取类型等），支持评论过滤、去重、暂停/恢复
 - 实时查看爬虫运行状态和日志
-- 数据预览和导出
+- 数据预览、搜索、下载和删除
+- 设置页:读取/更新当前配置
+- 八字 OCR:批量图片识别(四柱+性别),任务管理与失败重试
+
+#### 重新构建前端(修改 `apps/webui_new` 源码后)
+
+```shell
+cd apps/webui_new
+npm install
+npm run build   # 产物输出到 api/webui,由后端直接托管
+```
 
 #### 界面预览
 

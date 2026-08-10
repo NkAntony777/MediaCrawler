@@ -20,5 +20,6 @@ from .crawler import router as crawler_router
 from .data import router as data_router
 from .websocket import router as websocket_router
 from .config import router as config_router
+from .bazi_ocr import router as bazi_router
 
-__all__ = ["crawler_router", "data_router", "websocket_router", "config_router"]
+__all__ = ["crawler_router", "data_router", "websocket_router", "config_router", "bazi_router"]

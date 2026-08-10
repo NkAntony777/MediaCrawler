@@ -15,9 +15,8 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import httpx
-from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import FileResponse, JSONResponse
-from fastapi.staticfiles import StaticFiles
+from fastapi import APIRouter, HTTPException, Query
+from fastapi.responses import JSONResponse
 from PIL import Image
 from starlette.responses import StreamingResponse
 
@@ -25,8 +24,6 @@ from starlette.responses import StreamingResponse
 ROOT_DIR = Path(__file__).resolve().parents[2]
 DATA_DIR = ROOT_DIR / "data" / "bili" / "json"
 ENRICHED_DIR = ROOT_DIR / "data_enriched" / "bili" / "json"
-TEMPLATES_DIR = Path(__file__).resolve().parent / "templates"
-STATIC_DIR = Path(__file__).resolve().parent / "static"
 
 def _load_env_file(path: Path) -> None:
     if not path.exists():
@@ -47,7 +44,6 @@ def _load_env_file(path: Path) -> None:
 
 
 _load_env_file(ROOT_DIR / ".env")
-_load_env_file(Path(__file__).resolve().parent / ".env")
 
 API_BASE = os.getenv("SILICONFLOW_API_BASE", "https://api.siliconflow.cn/v1")
 API_KEY = os.getenv("SILICONFLOW_API_KEY", "").strip()
@@ -62,21 +58,10 @@ JOB_LOCK = asyncio.Lock()
 GAN = set("甲乙丙丁戊己庚辛壬癸")
 ZHI = set("子丑寅卯辰巳午未申酉戌亥")
 
-app = FastAPI(title="Bazi OCR UI", version="0.1.0")
-app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+router = APIRouter()
 
 
-@app.get("/")
-def index() -> FileResponse:
-    return FileResponse(TEMPLATES_DIR / "index.html")
-
-
-@app.get("/job")
-def job_page() -> FileResponse:
-    return FileResponse(TEMPLATES_DIR / "job.html")
-
-
-@app.get("/api/files")
+@router.get("/api/files")
 def list_files() -> JSONResponse:
     if not DATA_DIR.exists():
         raise HTTPException(status_code=404, detail="data directory not found")
@@ -84,7 +69,7 @@ def list_files() -> JSONResponse:
     return JSONResponse({"files": files})
 
 
-@app.get("/api/files/summary")
+@router.get("/api/files/summary")
 def list_files_summary() -> JSONResponse:
     if not DATA_DIR.exists():
         raise HTTPException(status_code=404, detail="data directory not found")
@@ -126,7 +111,7 @@ def list_files_summary() -> JSONResponse:
     return JSONResponse({"files": results})
 
 
-@app.post("/api/files/reset_ocr")
+@router.post("/api/files/reset_ocr")
 def reset_ocr(payload: Dict[str, Any]) -> JSONResponse:
     file_name = payload.get("file")
     if not file_name:
@@ -149,7 +134,7 @@ def reset_ocr(payload: Dict[str, Any]) -> JSONResponse:
     return JSONResponse({"ok": True})
 
 
-@app.post("/api/files/delete_enriched")
+@router.post("/api/files/delete_enriched")
 def delete_enriched(payload: Dict[str, Any]) -> JSONResponse:
     file_name = payload.get("file")
     if not file_name:
@@ -584,7 +569,7 @@ async def _run_ocr_with_crops(
     return response
 
 
-@app.get("/api/records")
+@router.get("/api/records")
 def list_records(
     file: str = Query(...),
     offset: int = Query(0, ge=0),
@@ -617,7 +602,7 @@ def list_records(
     )
 
 
-@app.post("/api/ocr")
+@router.post("/api/ocr")
 async def ocr_image(payload: Dict[str, Any]) -> JSONResponse:
     image_url = payload.get("image_url")
     model = payload.get("model")
@@ -627,7 +612,7 @@ async def ocr_image(payload: Dict[str, Any]) -> JSONResponse:
     return JSONResponse(result)
 
 
-@app.get("/api/image")
+@router.get("/api/image")
 async def proxy_image(url: str = Query(...)) -> StreamingResponse:
     data = await _fetch_image_bytes(url)
     if not data:
@@ -635,7 +620,7 @@ async def proxy_image(url: str = Query(...)) -> StreamingResponse:
     return StreamingResponse(io.BytesIO(data), media_type="image/jpeg")
 
 
-@app.get("/api/ocr/health")
+@router.get("/api/ocr/health")
 async def ocr_health() -> JSONResponse:
     if not API_KEY:
         return JSONResponse({"status": "error", "error": "SILICONFLOW_API_KEY not set"})
@@ -844,7 +829,7 @@ async def _run_batch_job(job_id: str) -> None:
         _persist_jobs()
 
 
-@app.post("/api/batch/start")
+@router.post("/api/batch/start")
 async def batch_start(payload: Dict[str, Any]) -> JSONResponse:
     file_name = payload.get("file")
     if not file_name:
@@ -881,7 +866,7 @@ async def batch_start(payload: Dict[str, Any]) -> JSONResponse:
     return JSONResponse({"job_id": job_id})
 
 
-@app.post("/api/batch/pause")
+@router.post("/api/batch/pause")
 async def batch_pause(payload: Dict[str, Any]) -> JSONResponse:
     job_id = payload.get("job_id")
     async with JOB_LOCK:
@@ -894,7 +879,7 @@ async def batch_pause(payload: Dict[str, Any]) -> JSONResponse:
     return JSONResponse({"ok": True})
 
 
-@app.post("/api/batch/resume")
+@router.post("/api/batch/resume")
 async def batch_resume(payload: Dict[str, Any]) -> JSONResponse:
     job_id = payload.get("job_id")
     async with JOB_LOCK:
@@ -910,7 +895,7 @@ async def batch_resume(payload: Dict[str, Any]) -> JSONResponse:
     return JSONResponse({"ok": True})
 
 
-@app.post("/api/batch/stop")
+@router.post("/api/batch/stop")
 async def batch_stop(payload: Dict[str, Any]) -> JSONResponse:
     job_id = payload.get("job_id")
     async with JOB_LOCK:
@@ -923,7 +908,7 @@ async def batch_stop(payload: Dict[str, Any]) -> JSONResponse:
     return JSONResponse({"ok": True})
 
 
-@app.get("/api/batch/status")
+@router.get("/api/batch/status")
 async def batch_status(job_id: str = Query(...)) -> JSONResponse:
     async with JOB_LOCK:
         job = JOBS.get(job_id)
@@ -932,14 +917,14 @@ async def batch_status(job_id: str = Query(...)) -> JSONResponse:
         return JSONResponse(job)
 
 
-@app.get("/api/batch/list")
+@router.get("/api/batch/list")
 async def batch_list() -> JSONResponse:
     async with JOB_LOCK:
         jobs = sorted(JOBS.values(), key=lambda j: j.get("created_at") or "", reverse=True)
         return JSONResponse({"jobs": jobs[:20]})
 
 
-@app.post("/api/batch/retry_failed")
+@router.post("/api/batch/retry_failed")
 async def batch_retry_failed(payload: Dict[str, Any]) -> JSONResponse:
     job_id = payload.get("job_id")
     if not job_id:
@@ -965,7 +950,7 @@ async def batch_retry_failed(payload: Dict[str, Any]) -> JSONResponse:
     return await batch_start(new_job_payload)
 
 
-@app.get("/api/batch/failed_export")
+@router.get("/api/batch/failed_export")
 async def batch_failed_export(
     job_id: str = Query(...),
     format: str = Query("json"),
@@ -1010,7 +995,7 @@ async def batch_failed_export(
     )
 
 
-@app.post("/api/save")
+@router.post("/api/save")
 def save_record(payload: Dict[str, Any]) -> JSONResponse:
     file_name = payload.get("file")
     comment_id = payload.get("comment_id")
