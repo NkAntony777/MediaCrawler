@@ -28,14 +28,10 @@ http://127.0.0.1:8090
 ## Notes
 - Source files read from `data/bili/json`.
 - Enriched files are written to `data_enriched/bili/json` (originals unchanged).
-- Supported models (configurable in UI):
-  - `Qwen/Qwen3-VL-32B-Instruct` (primary)
-  - `zai-org/GLM-4.6V` (fallback)
+- Model: `Qwen/Qwen3-VL-32B-Instruct` (configurable in UI)
 
 ## OCR Strategy
 - Auto-crop the top half before OCR to reduce noise.
-- If the primary model is used and any pillar is missing, the system retries once
-  with the configured fallback model.
 
 ## Batch Automation
 - Use the "Batch OCR" panel to process all images in a file.

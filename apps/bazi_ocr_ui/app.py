@@ -53,7 +53,6 @@ API_BASE = os.getenv("SILICONFLOW_API_BASE", "https://api.siliconflow.cn/v1")
 API_KEY = os.getenv("SILICONFLOW_API_KEY", "").strip()
 
 PRIMARY_MODEL = "Qwen/Qwen3-VL-32B-Instruct"
-FALLBACK_MODEL = "zai-org/GLM-4.6V"
 
 JOBS_FILE = ROOT_DIR / "data_enriched" / "bili" / "ocr_jobs.json"
 JOBS: Dict[str, Dict[str, Any]] = {}
@@ -185,8 +184,15 @@ def _load_json(path: Path) -> Any:
 
 
 def _write_json(path: Path, data: Any) -> None:
+    """Atomic write: write to temp file first, then rename."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp_path = path.with_suffix(path.suffix + ".tmp")
+    try:
+        tmp_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        os.replace(str(tmp_path), str(path))  # atomic on NTFS/POSIX
+    except Exception:
+        tmp_path.unlink(missing_ok=True)
+        raise
 
 
 def _load_jobs() -> None:
@@ -201,8 +207,15 @@ def _load_jobs() -> None:
 
 
 def _persist_jobs() -> None:
+    """Atomic write for jobs file."""
     JOBS_FILE.parent.mkdir(parents=True, exist_ok=True)
-    JOBS_FILE.write_text(json.dumps(JOBS, ensure_ascii=False, indent=2), encoding="utf-8")
+    tmp_path = JOBS_FILE.with_suffix(JOBS_FILE.suffix + ".tmp")
+    try:
+        tmp_path.write_text(json.dumps(JOBS, ensure_ascii=False, indent=2), encoding="utf-8")
+        os.replace(str(tmp_path), str(JOBS_FILE))
+    except Exception:
+        tmp_path.unlink(missing_ok=True)
+        raise
 
 
 _load_jobs()
@@ -535,7 +548,6 @@ async def _call_siliconflow_ocr(image_url: str, model: str) -> Dict[str, Any]:
 async def _run_ocr_with_crops(
     image_url: str,
     model_primary: str,
-    model_fallback: Optional[str] = None,
 ) -> Dict[str, Any]:
     image = await _download_image(image_url)
     if image:
@@ -566,33 +578,8 @@ async def _run_ocr_with_crops(
         "model_used": model_primary,
         "crop_used": candidate["label"],
         "source": candidate["source"],
-        "fallback_used": False,
         "attempts": attempts,
     }
-
-    if model_primary == PRIMARY_MODEL and model_fallback and score < 4:
-        fallback = await _call_siliconflow_ocr(candidate["url"], model_fallback)
-        fallback_score = _score_fields(fallback["fields"])
-        attempts.append(
-            {
-                "model": model_fallback,
-                "label": candidate["label"],
-                "score": fallback_score,
-                "source": candidate["source"],
-            }
-        )
-        if fallback_score >= score:
-            response = {
-                **fallback,
-                "score": fallback_score,
-                "model_used": model_fallback,
-                "crop_used": candidate["label"],
-                "source": candidate["source"],
-                "fallback_used": True,
-                "attempts": attempts,
-            }
-        else:
-            response["attempts"] = attempts
 
     return response
 
@@ -634,10 +621,9 @@ def list_records(
 async def ocr_image(payload: Dict[str, Any]) -> JSONResponse:
     image_url = payload.get("image_url")
     model = payload.get("model")
-    fallback_model = payload.get("fallback_model") or FALLBACK_MODEL
     if not image_url or not model:
         raise HTTPException(status_code=400, detail="image_url and model required")
-    result = await _run_ocr_with_crops(image_url, model, fallback_model)
+    result = await _run_ocr_with_crops(image_url, model)
     return JSONResponse(result)
 
 
@@ -761,7 +747,7 @@ async def _run_batch_job(job_id: str) -> None:
     processed = 0
     retries = int(job["options"].get("retries") or 0)
     model_primary = job["options"].get("model_primary") or PRIMARY_MODEL
-    model_fallback = job["options"].get("model_fallback") or FALLBACK_MODEL
+    model_fallback = job["options"].get("model_fallback") or ""
     rpm_limit = int(job["options"].get("rpm_limit") or 0)
     rate_lock = asyncio.Lock()
     request_times: List[float] = []
@@ -806,7 +792,7 @@ async def _run_batch_job(job_id: str) -> None:
                 try:
                     await rate_limit()
                     result = await _run_ocr_with_crops(
-                        image_url, model_primary, model_fallback
+                        image_url, model_primary
                     )
                     fields = result["fields"]
                     async with file_lock:
@@ -881,7 +867,7 @@ async def batch_start(payload: Dict[str, Any]) -> JSONResponse:
             "max_items": int(payload.get("max_items") or 0),
             "retries": int(payload.get("retries") or 2),
             "model_primary": payload.get("model_primary") or PRIMARY_MODEL,
-            "model_fallback": payload.get("model_fallback") or FALLBACK_MODEL,
+            "model_fallback": payload.get("model_fallback") or "",
             "rpm_limit": int(payload.get("rpm_limit") or 1200),
             "failed_only_ids": payload.get("failed_only_ids") or [],
         },
