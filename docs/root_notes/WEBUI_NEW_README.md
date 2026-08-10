@@ -66,30 +66,16 @@ MediaCrawler-main/
 python scripts/launch_webui.py
 ```
 
-这将同时启动：
-- 后端API服务 (http://localhost:8000)
-- 前端Web UI (http://localhost:3000)
+这将启动：
+- 后端服务 (`http://localhost:8080`) —— 同时托管 Web UI / API / 八字OCR
 
-### 方式二：分别启动
+### 方式二：命令行启动后端
 
-**1. 启动后端API:**
 ```bash
-uv run python api/main.py
+uv run uvicorn api.main:app --port 8080 --reload
 ```
 
-**2. 启动前端Web UI:**
-
-Windows:
-```bash
-cd webui_new
-start_webui.bat
-```
-
-Mac/Linux:
-```bash
-cd webui_new
-python3 start_webui.py
-```
+前端构建产物由后端托管（`api/webui/`），访问 `http://localhost:8080` 即可。
 
 ---
 
@@ -97,7 +83,7 @@ python3 start_webui.py
 
 ### 步骤1: 配置过滤
 
-1. 打开 http://localhost:3000
+1. 打开 `http://localhost:8080`
 2. 选择平台：**Bilibili**
 3. 爬取类型：**关键词搜索**
 4. 输入关键词
@@ -184,7 +170,7 @@ cd webui_new
 npm run dev
 ```
 
-开发服务器将运行在 http://localhost:3000，并自动连接后端API。
+开发服务器将运行在 `http://localhost:3000`，并自动连接后端API(仅用于前端开发调试)。
 
 ---
 
@@ -195,14 +181,14 @@ cd webui_new
 npm run build
 ```
 
-构建后的文件将输出到 `api/webui_new` 目录，可以通过后端服务直接访问。
+构建后的文件将输出到 `api/webui` 目录，由后端服务直接托管，访问 `http://localhost:8080` 即可。
 
 ---
 
 ## ⚠️ 注意事项
 
-1. **必须先安装Node.js** - 否则无法运行Web UI
-2. **必须先启动后端API** - Web UI依赖后端服务
+1. **必须先启动后端API** - Web UI由后端托管
+2. **前端源码修改后需重新构建** - `cd apps/webui_new && npm run build`
 3. **首次运行需要安装依赖** - 耗时约1-3分钟
 4. **数据库需要迁移** - 添加pictures字段
 
@@ -220,7 +206,7 @@ npm config set registry https://registry.npmmirror.com
 ```
 
 ### 问题：无法连接到后端
-**解决:** 确保后端API已启动在端口8000
+**解决:** 确保后端API已启动在端口8080
 
 ### 问题：图片字段为空
 **解决:** 
@@ -232,10 +218,8 @@ npm config set registry https://registry.npmmirror.com
 
 ## 📚 相关文档
 
-- [webui_new/README.md](webui_new/README.md) - Web UI完整文档
-- [webui_new/QUICKSTART.md](webui_new/QUICKSTART.md) - 快速启动指南
-- [docs/IMPLEMENTATION_SUMMARY.md](docs/IMPLEMENTATION_SUMMARY.md) - 功能实现文档
-- [docs/webui_filter_feature.md](docs/webui_filter_feature.md) - 过滤功能文档
+- [docs/IMPLEMENTATION_SUMMARY.md](../IMPLEMENTATION_SUMMARY.md) - 功能实现文档
+- [docs/webui_filter_feature.md](../webui_filter_feature.md) - 过滤功能文档
 
 ---
 

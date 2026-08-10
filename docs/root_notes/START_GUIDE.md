@@ -2,9 +2,9 @@
 
 ## 🔴 问题原因
 
-你遇到的错误是因为：**后端API服务没有启动**
+你遇到的错误通常是：**后端API服务没有启动** 或 **前端构建产物缺失**
 
-前端Web UI需要连接到后端API（端口8080）才能正常工作。
+合并后的架构:Web UI、API、八字OCR 统一由后端服务(端口8080)提供,不再需要单独的前端 dev server。
 
 ---
 
@@ -27,27 +27,13 @@ start_all.bat
 python3 scripts/quick_start.py
 ```
 
-这会同时启动：
-- 后端API (http://localhost:8080)
-- 前端Web UI (http://localhost:3000)
+这会启动：
+- 后端服务 (`http://localhost:8080`) —— 同时托管 Web UI / API / 八字OCR
 
 ---
 
-### 方式二：分别启动（手动控制）
+### 方式二：命令行启动
 
-#### 第1步：启动后端API
-
-**Windows:**
-```bash
-双击：start_api.bat
-```
-
-或在命令行：
-```bash
-uv run uvicorn api.main:app --host 0.0.0.0 --port 8080 --reload
-```
-
-**Mac/Linux:**
 ```bash
 uv run uvicorn api.main:app --host 0.0.0.0 --port 8080 --reload
 ```
@@ -57,26 +43,7 @@ uv run uvicorn api.main:app --host 0.0.0.0 --port 8080 --reload
 INFO:     Uvicorn running on http://0.0.0.0:8080
 ```
 
-#### 第2步：启动前端Web UI
-
-在**新的命令行窗口**中运行：
-
-```bash
-cd webui_new
-npm install        # 首次运行需要
-npm run dev
-```
-
-看到类似下面的输出表示启动成功：
-```
-  VITE v5.4.21  ready in xxx ms
-
-  ➜  Local:   http://localhost:3000/
-```
-
-#### 第3步：访问Web UI
-
-打开浏览器访问：http://localhost:3000
+打开浏览器访问：`http://localhost:8080`
 
 ---
 
@@ -86,27 +53,16 @@ npm run dev
 python scripts/launch_webui.py
 ```
 
-这将尝试同时启动前后端服务。
-
 ---
 
-## 📝 正确的启动顺序
+## 🔧 前端源码修改后如何重新构建
 
-```
-1. 确保已安装 Node.js (https://nodejs.org/)
-   ↓
-2. 启动后端API (端口8080)
-   - Windows: 双击 start_api.bat
-   - Mac/Linux: uv run python -m uvicorn api.main:app --port 8080
-   ↓
-3. 等待3秒，看到 "Uvicorn running" 提示
-   ↓
-4. 启动前端Web UI (端口3000)
-   - cd webui_new
-   - npm install (首次)
-   - npm run dev
-   ↓
-5. 访问 http://localhost:3000
+前端源码位于 `apps/webui_new/`。修改后需要重新构建，产物输出到 `api/webui/` 由后端托管：
+
+```bash
+cd apps/webui_new
+npm install        # 首次运行需要
+npm run build
 ```
 
 ---
@@ -117,15 +73,15 @@ python scripts/launch_webui.py
 
 **原因：** 后端API没有启动
 
-**解决：** 先运行 `start_api.bat` 启动后端
+**解决：** 先运行 `start_all.bat` 或手动启动后端
 
 ---
 
-### Q2: 提示 "Failed to execute 'json' on 'Response'"
+### Q2: 打开 `http://localhost:8080` 显示空白页
 
-**原因：** 后端API没有返回正确的JSON数据（通常是服务未启动）
+**原因：** 前端构建产物缺失（api/webui 目录为空或未构建）
 
-**解决：** 先启动后端API
+**解决：** 执行 `cd apps/webui_new && npm run build`
 
 ---
 
@@ -136,18 +92,13 @@ python scripts/launch_webui.py
 uvicorn.run(app, host="0.0.0.0", port=8081)  # 改为其他端口
 ```
 
-同时修改 `webui_new/vite.config.ts`：
-```typescript
-target: 'http://127.0.0.1:8081',  // 改为相同端口
-```
-
 ---
 
 ### Q4: 提示 "Cannot find module"
 
 **解决：** 安装前端依赖
 ```bash
-cd webui_new
+cd apps/webui_new
 npm install
 ```
 
@@ -155,19 +106,20 @@ npm install
 
 ## 🖥️ 启动后的界面
 
-启动成功后，打开 http://localhost:3000 你将看到：
+启动成功后，打开 `http://localhost:8080` 你将看到：
 
-1. **爬虫控制中心** - 配置和启动爬虫
+1. **开始爬取** - 配置和启动爬虫
 2. **实时日志** - 查看运行日志
 3. **数据管理** - 管理爬取的数据文件
 4. **设置** - 配置参数
+5. **八字 OCR** - 批量图片八字识别 (`http://localhost:8080/ocr`)
 
 ---
 
 ## 🎯 使用B站评论图片爬取功能
 
-1. 确保前后端都已启动
-2. 访问 http://localhost:3000
+1. 确保后端已启动
+2. 访问 `http://localhost:8080`
 3. 选择平台：**Bilibili**
 4. 配置关键词
 5. 开启"爬取评论数据"
@@ -180,20 +132,16 @@ npm install
 
 请检查以下几点：
 
-1. **Node.js是否安装？**
-   ```bash
-   node --version
-   ```
-   应该显示版本号，如 v18.x.x
-
-2. **Python环境是否正常？**
+1. **Python环境是否正常？**
    ```bash
    uv --version
    ```
 
-3. **端口是否被占用？**
-   - 8080 (后端API)
-   - 3000 (前端Web UI)
+2. **端口是否被占用？**
+   - 8080 (后端服务)
+
+3. **前端构建产物是否存在？**
+   - 检查 `api/webui/index.html` 是否存在，不存在则执行 `npm run build`
 
 4. **查看详细错误信息**
    在启动脚本的命令行窗口中查看完整的错误输出
@@ -221,5 +169,4 @@ lsof -i :8080
 **如果还有问题，请提供以下信息：**
 1. 运行的是什么命令？
 2. 完整的错误信息是什么？
-3. Node.js版本 (`node --version`)
-4. Python版本 (`python --version`)
+3. Python版本 (`python --version`)
